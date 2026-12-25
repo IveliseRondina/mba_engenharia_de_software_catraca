@@ -25,6 +25,7 @@ export function EventManagePage() {
   const [feedback, setFeedback] = useState('');
   const [formError, setFormError] = useState('');
   const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
+  const [cancelling, setCancelling] = useState(false);
 
   const loadEvent = async () => {
     if (!eventId) return;
@@ -112,6 +113,35 @@ export function EventManagePage() {
     await loadEvent();
   };
 
+  const handleCancel = async () => {
+    if (!eventId || cancelling) return;
+    setFormError('');
+    setFeedback('');
+    setCancelling(true);
+    try {
+      const res = await apiFetch<OrganizerEvent | { error: string }>(
+        `/api/organizer/events/${eventId}/cancel`,
+        { method: 'POST' }
+      );
+      if (!res.ok) {
+        const code = (res.data as { error?: string })?.error;
+        if (code === 'cannot_cancel_draft') {
+          setFormError('Apenas eventos publicados podem ser cancelados.');
+        } else if (code === 'already_cancelled') {
+          setFormError('Este evento já foi cancelado.');
+        } else {
+          setFormError('Não foi possível cancelar o evento.');
+        }
+        return;
+      }
+      setFeedback('Evento cancelado com sucesso.');
+      setDashboardRefreshKey((k) => k + 1);
+      await loadEvent();
+    } finally {
+      setCancelling(false);
+    }
+  };
+
   if (loading) return <p>Carregando...</p>;
   if (accessError || !event) {
     return (
@@ -148,6 +178,26 @@ export function EventManagePage() {
         <div style={{ marginBottom: 20 }}>
           <button type="button" onClick={handlePublish}>
             Publicar evento
+          </button>
+        </div>
+      )}
+
+      {event.status === 'published' && (
+        <div style={{ marginBottom: 20 }}>
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={cancelling}
+            style={{
+              backgroundColor: 'crimson',
+              color: '#fff',
+              border: 'none',
+              borderRadius: 4,
+              padding: '8px 14px',
+              cursor: cancelling ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {cancelling ? 'Cancelando...' : 'Cancelar evento'}
           </button>
         </div>
       )}
