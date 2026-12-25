@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch, formatCents, formatDateTime } from '../api';
 import type { OrganizerEvent } from './OrganizerEventsPage';
+import { EventDashboard } from '../components/EventDashboard';
+import { EventCheckIn } from '../components/EventCheckIn';
 
 function toDateTimeLocal(iso: string): string {
   const d = new Date(iso);
@@ -22,6 +24,7 @@ export function EventManagePage() {
   const [priceReais, setPriceReais] = useState('');
   const [feedback, setFeedback] = useState('');
   const [formError, setFormError] = useState('');
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
 
   const loadEvent = async () => {
     if (!eventId) return;
@@ -88,6 +91,7 @@ export function EventManagePage() {
       return;
     }
     setFeedback('Evento atualizado com sucesso.');
+    setDashboardRefreshKey((k) => k + 1);
     await loadEvent();
   };
 
@@ -104,6 +108,7 @@ export function EventManagePage() {
       return;
     }
     setFeedback('Evento publicado!');
+    setDashboardRefreshKey((k) => k + 1);
     await loadEvent();
   };
 
@@ -146,6 +151,13 @@ export function EventManagePage() {
           </button>
         </div>
       )}
+
+      <EventDashboard eventId={event.id} refreshKey={dashboardRefreshKey} />
+      <EventCheckIn
+        eventId={event.id}
+        eventStatus={event.status}
+        onCheckedIn={() => setDashboardRefreshKey((k) => k + 1)}
+      />
 
       {event.status !== 'cancelled' ? (
         <div style={{ border: '1px solid #ddd', borderRadius: 8, padding: 16, marginBottom: 24 }}>
