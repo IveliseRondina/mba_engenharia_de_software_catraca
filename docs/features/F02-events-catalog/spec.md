@@ -1,0 +1,34 @@
+# Spec — F02: Gestão de Eventos e Vitrine Pública
+
+## Decisões Técnicas
+- **Persistência**: Tabela `events` (`002_events.sql`):
+  - `id TEXT PRIMARY KEY` (ex: `evt_<8-hex>`)
+  - `organizer_id TEXT NOT NULL REFERENCES users(id)`
+  - `name TEXT NOT NULL`
+  - `starts_at TIMESTAMPTZ NOT NULL`
+  - `location TEXT NOT NULL`
+  - `capacity INTEGER NOT NULL CHECK (capacity >= 1)`
+  - `price_cents INTEGER NOT NULL CHECK (price_cents > 0)`
+  - `status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'cancelled'))`
+  - `created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`
+  - `updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`
+- **Cálculo de Vagas (R05)**:
+  - Função/query reutilizável `getOccupiedSeats(eventId)` conta ingressos em `tickets` (quando a tabela existir / ou retorna `0` antes de F03 via query direta em `tickets` que já será criada no schema ou via helper) com `status IN ('pending', 'confirmed')`.
+  - `availableSeats`: se `status === 'cancelled'`, retorna `0`; senão `Math.max(0, capacity - occupied)`.
+- **Validações**:
+  - **R01**: `name` e `location` não vazios; `startsAt` ISO-8601 válido estritamente no futuro (`new Date(startsAt).getTime() > Date.now()`); `capacity` inteiro `>= 1`; `priceCents` inteiro `> 0` (na UI, preço em reais convertido para centavos).
+  - **R02**: Novo evento sempre nasce `draft`. Publicar muda `draft -> published`.
+  - **R03**: Ao editar `capacity`, verificar em transação com `SELECT ... FOR UPDATE` que `newCapacity >= occupiedSeats`; caso contrário retornar `422 {"error":"capacity_below_occupied"}`. Alteração de `priceCents` altera apenas o campo do evento (compras anteriores preservam seu próprio `price_cents` em `tickets`).
+  - **R13**: Todas as rotas `/api/organizer/events*` filtram por `organizer_id = request.user.id`. Ao acessar `/api/organizer/events/:eventId` de outro organizador, retorna `403 {"error":"forbidden"}` (sem vazar nenhum dado do evento).
+- **Rotas de API**:
+  - `GET /api/events`: público, lista eventos com `status = 'published'`, ordenados por `starts_at ASC`, incluindo `availableSeats`.
+  - `GET /api/events/:eventId`: público, retorna detalhes de evento `published` (ou `404`).
+  - `GET /api/organizer/events`: requer `organizer`, lista apenas eventos do organizador logado.
+  - `POST /api/organizer/events`: requer `organizer`, cria evento em `draft`.
+  - `GET /api/organizer/events/:eventId`: requer `organizer` dono do evento, retorna dados completos do evento + `occupiedSeats` e `availableSeats`.
+  - `PATCH /api/organizer/events/:eventId`: requer `organizer` dono do evento, rejeita se evento estiver `cancelled` (`409`), valida R01 e R03.
+  - `POST /api/organizer/events/:eventId/publish`: requer `organizer` dono do evento, publica se `draft` (rejeita se `cancelled` com `409`).
+- **Interface**:
+  - `/` — Vitrine Pública listando eventos `published` com nome, data, local, preço formatado em `R$`, vagas disponíveis e ação de compra (integrada pela F03).
+  - `/organizer` — Lista de eventos do organizador autenticado + formulário de criação de novo evento + link para página de gestão de cada evento.
+  - `/organizer/events/:eventId` — Página de gestão com URL própria (R04), exibindo status, formulário de edição (oculto se cancelado), botão Publicar (se rascunho) e áreas reservadas para Painel, Check-in e Cancelamento (preenchidas pelas F05 e F06). Se outro organizador/participante/visitante acessar, exibe mensagem de acesso negado sem renderizar nenhum dado do evento.

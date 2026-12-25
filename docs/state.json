@@ -1,0 +1,66 @@
+{
+  "project": "catraca",
+  "updatedAt": "2026-12-25T16:35:00-03:00",
+  "features": [
+    {
+      "id": "F01",
+      "name": "Identidade, Autenticação e Controle de Acesso",
+      "wave": 1,
+      "status": "pending",
+      "spec": "docs/features/F01-auth-access/spec.md",
+      "plan": "docs/features/F01-auth-access/plan.md",
+      "contract": "docs/features/F01-auth-access/contract.md",
+      "latestReport": null
+    },
+    {
+      "id": "F02",
+      "name": "Gestão de Eventos e Vitrine Pública",
+      "wave": 2,
+      "status": "pending",
+      "spec": "docs/features/F02-events-catalog/spec.md",
+      "plan": "docs/features/F02-events-catalog/plan.md",
+      "contract": "docs/features/F02-events-catalog/contract.md",
+      "latestReport": null
+    },
+    {
+      "id": "F03",
+      "name": "Motor de Compras, Gateway Simulado, Concorrência e Meus Ingressos",
+      "wave": 3,
+      "status": "pending",
+      "spec": "docs/features/F03-purchases-gateway/spec.md",
+      "plan": "docs/features/F03-purchases-gateway/plan.md",
+      "contract": "docs/features/F03-purchases-gateway/contract.md",
+      "latestReport": null
+    },
+    {
+      "id": "F04",
+      "name": "API de Parceiros",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F04-partner-api/spec.md",
+      "plan": "docs/features/F04-partner-api/plan.md",
+      "contract": "docs/features/F04-partner-api/contract.md",
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "name": "Check-in e Painel do Organizador",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F05-checkin-dashboard/spec.md",
+      "plan": "docs/features/F05-checkin-dashboard/plan.md",
+      "contract": "docs/features/F05-checkin-dashboard/contract.md",
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "name": "Cancelamento Irreversível de Evento e Reconciliação com Gateway",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F06-event-cancellation/spec.md",
+      "plan": "docs/features/F06-event-cancellation/plan.md",
+      "contract": "docs/features/F06-event-cancellation/contract.md",
+      "latestReport": null
+    }
+  ]
+}
