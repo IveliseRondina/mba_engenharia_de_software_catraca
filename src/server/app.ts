@@ -9,6 +9,7 @@ import { attachUser } from './auth/middleware.js';
 import { authRoutes } from './routes/auth.js';
 import { eventRoutes } from './routes/events.js';
 import { purchaseRoutes } from './routes/purchases.js';
+import { organizerOpsRoutes } from './routes/organizerOps.js';
 import { clearPendingGatewayTimers } from './services/gatewayService.js';
 
 export interface BuildAppOptions {
@@ -48,6 +49,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(authRoutes);
   await app.register(eventRoutes);
   await app.register(purchaseRoutes);
+  await app.register(organizerOpsRoutes);
 
   const publicDir = path.resolve(process.cwd(), 'dist/public');
   if (fs.existsSync(publicDir)) {
