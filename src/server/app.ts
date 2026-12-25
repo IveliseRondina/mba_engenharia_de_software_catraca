@@ -8,6 +8,8 @@ import { pool as defaultPool } from './db/pool.js';
 import { attachUser } from './auth/middleware.js';
 import { authRoutes } from './routes/auth.js';
 import { eventRoutes } from './routes/events.js';
+import { purchaseRoutes } from './routes/purchases.js';
+import { clearPendingGatewayTimers } from './services/gatewayService.js';
 
 export interface BuildAppOptions {
   db?: Pool;
@@ -21,9 +23,19 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const db = options.db ?? defaultPool;
   const sessionSecret =
     options.sessionSecret ?? process.env.SESSION_SECRET ?? 'catraca-local-session-secret-2026';
+  const partnerApiKey =
+    options.partnerApiKey ?? process.env.PARTNER_API_KEY ?? 'catraca-partner-key-dev-2026';
+  const gatewayDelayScale =
+    options.gatewayDelayScale ?? Number(process.env.GATEWAY_DELAY_SCALE ?? '1');
 
   app.decorate('db', db);
   app.decorate('sessionSecret', sessionSecret);
+  app.decorate('partnerApiKey', partnerApiKey);
+  app.decorate('gatewayDelayScale', gatewayDelayScale);
+
+  app.addHook('onClose', async () => {
+    clearPendingGatewayTimers();
+  });
 
   await app.register(cookie);
   app.addHook('preHandler', attachUser);
@@ -35,6 +47,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   await app.register(authRoutes);
   await app.register(eventRoutes);
+  await app.register(purchaseRoutes);
 
   const publicDir = path.resolve(process.cwd(), 'dist/public');
   if (fs.existsSync(publicDir)) {
@@ -57,5 +70,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 declare module 'fastify' {
   interface FastifyInstance {
     db: Pool;
+    partnerApiKey: string;
+    gatewayDelayScale: number;
   }
 }

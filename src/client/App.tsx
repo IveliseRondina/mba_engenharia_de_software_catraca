@@ -6,6 +6,7 @@ import { OrganizerGuard } from './components/OrganizerGuard';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { MyTicketsPage } from './pages/MyTicketsPage';
 import { OrganizerEventsPage } from './pages/OrganizerEventsPage';
 import { EventManagePage } from './pages/EventManagePage';
 
@@ -19,6 +20,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/my-tickets" element={<MyTicketsPage />} />
             <Route
               path="/organizer"
               element={
