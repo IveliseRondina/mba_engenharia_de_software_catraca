@@ -26,11 +26,11 @@
       "id": "F03",
       "name": "Motor de Compras, Gateway Simulado, Concorrência e Meus Ingressos",
       "wave": 3,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F03-purchases-gateway/spec.md",
       "plan": "docs/features/F03-purchases-gateway/plan.md",
       "contract": "docs/features/F03-purchases-gateway/contract.md",
-      "latestReport": null
+      "latestReport": "docs/features/F03-purchases-gateway/reports/report-001.md"
     },
     {
       "id": "F04",
