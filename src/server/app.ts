@@ -5,8 +5,9 @@ import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import { pool as defaultPool } from './db/pool.js';
-import { attachUser, requireOrganizer } from './auth/middleware.js';
+import { attachUser } from './auth/middleware.js';
 import { authRoutes } from './routes/auth.js';
+import { eventRoutes } from './routes/events.js';
 
 export interface BuildAppOptions {
   db?: Pool;
@@ -33,11 +34,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   await app.register(authRoutes);
-
-  // Guarded organizer base route (expanded by F02)
-  app.get('/api/organizer/events', { preHandler: requireOrganizer }, async () => {
-    return [];
-  });
+  await app.register(eventRoutes);
 
   const publicDir = path.resolve(process.cwd(), 'dist/public');
   if (fs.existsSync(publicDir)) {
