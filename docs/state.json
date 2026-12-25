@@ -6,11 +6,11 @@
       "id": "F01",
       "name": "Identidade, Autenticação e Controle de Acesso",
       "wave": 1,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F01-auth-access/spec.md",
       "plan": "docs/features/F01-auth-access/plan.md",
       "contract": "docs/features/F01-auth-access/contract.md",
-      "latestReport": null
+      "latestReport": "docs/features/F01-auth-access/reports/report-001.md"
     },
     {
       "id": "F02",
