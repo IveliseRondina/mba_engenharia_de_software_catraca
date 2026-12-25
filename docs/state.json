@@ -16,11 +16,11 @@
       "id": "F02",
       "name": "Gestão de Eventos e Vitrine Pública",
       "wave": 2,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F02-events-catalog/spec.md",
       "plan": "docs/features/F02-events-catalog/plan.md",
       "contract": "docs/features/F02-events-catalog/contract.md",
-      "latestReport": null
+      "latestReport": "docs/features/F02-events-catalog/reports/report-001.md"
     },
     {
       "id": "F03",
